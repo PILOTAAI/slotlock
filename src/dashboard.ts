@@ -14,7 +14,6 @@
 // keeps these in Postgres, so they hold on every server that shares the database; the resource cap
 // is held in the database too.
 import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
-import type { Sql } from 'postgres';
 import type { SlotlockDashboardTeams } from './teams.js';
 import {
   SLOTLOCK_DASHBOARD_PAGE_CAPABILITIES,
@@ -1562,15 +1561,14 @@ const ownerDigest = (owner: string) =>
 export function createSlotlockAcceptanceRecords(
   sql: SlotlockSql,
 ): (acceptance: { nonce: string; expiresAt: Date }) => Promise<boolean> {
-  if (!('begin' in sql)) {
+  if ('savepoint' in sql) {
     throw new Error(
       'createSlotlockAcceptanceRecords needs a client, not a transaction: a rollback would undo its records',
     );
   }
-  const client = sql as Sql;
   return async ({ nonce, expiresAt }) => {
     const digest = createHash('sha256').update(`slotlock-confirmation.${nonce}`).digest();
-    return (await client.begin('isolation level read committed', async (tx) => {
+    return (await sql.begin('isolation level read committed', async (tx) => {
       const [row] = await tx<{ used: boolean }[]>`
         SELECT slotlock.use_dashboard_token('confirmation', ${digest}, ${expiresAt}, NULL::bytea) AS used`;
       return row?.used === true;
@@ -1589,12 +1587,11 @@ export function createSlotlockAcceptanceRecords(
  * would not be exact. Pass a client, not a transaction: a caller's rollback would undo a record.
  */
 export function createSlotlockDashboardState(sql: SlotlockSql): SlotlockDashboardState {
-  if (!('begin' in sql)) {
+  if ('savepoint' in sql) {
     throw new Error(
       'createSlotlockDashboardState needs a client, not a transaction: a rollback would undo its records',
     );
   }
-  const client = sql as Sql;
   const digest = (kind: string, value: string) =>
     createHash('sha256').update(`slotlock-dashboard-${kind}.${value}`).digest();
   const record = async (
@@ -1609,7 +1606,7 @@ export function createSlotlockDashboardState(sql: SlotlockSql): SlotlockDashboar
     }
     const ownerHash = owner === undefined ? null : ownerDigest(owner);
     try {
-      return (await client.begin('isolation level read committed', async (tx) => {
+      return (await sql.begin('isolation level read committed', async (tx) => {
         const [row] = await tx<{ used: boolean }[]>`
           SELECT slotlock.use_dashboard_token(
             ${kind}, ${digest(kind, value)}, ${expires}, ${ownerHash}::bytea) AS used`;
@@ -1626,7 +1623,7 @@ export function createSlotlockDashboardState(sql: SlotlockSql): SlotlockDashboar
       await record('ended_session', sid, expiresAt);
     },
     async sessionEnded(sid, expiresAt) {
-      const [row] = await client<{ ended: boolean }[]>`
+      const [row] = await sql<{ ended: boolean }[]>`
         SELECT slotlock.dashboard_session_ended(
           ${digest('ended_session', sid)}, ${assertExpiry(expiresAt)}) AS ended`;
       return row?.ended === true;

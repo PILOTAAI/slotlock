@@ -16,7 +16,8 @@ npm install slotlock@{{version}} postgres
 ```
 
 Node.js 22.12+, PostgreSQL 16+ with `btree_gist` (which Slotlock creates if it is missing; CI runs
-16, 17 and 18), and `postgres` ^3.4.5 as a peer dependency. TypeScript declarations are included.
+16, 17 and 18), and Postgres.js `^3.4.5` or `^4.0.0` as a peer dependency. TypeScript declarations
+are included.
 
 ## Find a free slot, with no database
 

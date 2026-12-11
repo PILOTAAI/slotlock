@@ -67,6 +67,7 @@ jobs:
       matrix:
         include:
           - postgres: '17'
+            driver: '3.4.11'
             postgres-image: postgres:17.11@sha256:b8faeff7712663c2773a190181e1246e37e364b887611c04658c28b44e2408fe
           # The image docker-compose.yml pulls, digest and all.
           - postgres: '18'
@@ -96,6 +97,9 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - name: Install Postgres.js v3 for compatibility checks
+        if: matrix.driver
+        run: npm install --no-save --ignore-scripts --no-audit --no-fund postgres@${{ matrix.driver }}
       # Every *.integration.test.ts file; vitest runs them one file at a time (vitest.config.ts).
       - run: npx vitest run .integration.test.ts
 

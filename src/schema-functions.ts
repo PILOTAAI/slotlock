@@ -49,7 +49,7 @@ export function createSlotlockSchemaFunctions(
     if (!asked || at - asked.at > ASK_AGAIN_MS) {
       const answer = sql<{ signature: string }[]>`
         SELECT asked.signature
-          FROM unnest(${sql.array([...signatures])}::text[]) AS asked(signature)
+          FROM unnest(${[...signatures]}::text[]) AS asked(signature)
          WHERE COALESCE(pg_catalog.has_function_privilege(
                  pg_catalog.to_regprocedure(asked.signature), 'EXECUTE'), false)`
         .then((rows) => new Set(rows.map((row) => row.signature)) as ReadonlySet<string>)

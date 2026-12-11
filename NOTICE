@@ -15,7 +15,7 @@ versions it was built with, where each comes from, and the packages each pulls i
 
 Peer dependency, installed and versioned by the application that embeds Slotlock:
 
-- postgres ^3.4.5, The Unlicense
+- postgres ^3.4.5 || ^4.0.0, The Unlicense
 
 If Slotlock distributes a modified MPL-covered ical.js file in the future, that file and its source
 must remain available under MPL-2.0. Slotlock currently imports the unmodified external dependency.

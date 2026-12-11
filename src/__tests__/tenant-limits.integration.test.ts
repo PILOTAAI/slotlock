@@ -74,6 +74,33 @@ describe.skipIf(!url)('per-tenant limits (real Postgres)', () => {
        WHERE tenant_ref = ${tenantRef}`;
   }
 
+  it('rolls back a tenant booking with the caller’s transaction', async () => {
+    const store = createSlotlockStore(sql);
+    const { tenantRef, resourceId } = await freshTenant(store);
+    const externalRef = 'caller-transaction';
+    const rollback = new Error('roll back the caller’s work');
+
+    await expect(
+      sql.begin(async (tx) => {
+        await expect(
+          createSlotlockStore(tx).withTenant(tenantRef, (tenant) =>
+            tenant.createExternalReservation({
+              tenantRef,
+              resourceId,
+              externalRef,
+              ...slot(0),
+              revision: 1,
+              bufferAfterMs: 0,
+            }),
+          ),
+        ).resolves.toMatchObject({ ok: true });
+        throw rollback;
+      }),
+    ).rejects.toBe(rollback);
+
+    await expect(store.getReservation({ tenantRef, externalRef })).resolves.toBeNull();
+  });
+
   it('refuses limits that are not whole numbers from 1 to 10,000,000', () => {
     for (const bad of [0, -1, 1.5, Number.NaN, 10_000_001]) {
       expect(() => limited({ holds: bad })).toThrow(

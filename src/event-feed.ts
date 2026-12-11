@@ -9,7 +9,7 @@ type SlotlockSql = Sql | TransactionSql;
 
 /** A transaction on a client, or a savepoint inside the caller's (a tenant's, say). */
 async function inTransaction<T>(sql: SlotlockSql, callback: (tx: TransactionSql) => Promise<T>): Promise<T> {
-  return ('begin' in sql ? sql.begin(callback) : sql.savepoint(callback)) as Promise<T>;
+  return ('savepoint' in sql ? sql.savepoint(callback) : sql.begin(callback)) as Promise<T>;
 }
 
 /** What a change can be, as the feed and a webhook's `event_types` name it. */

@@ -607,7 +607,7 @@ export function createSlotlockAdmin(options: SlotlockAdminOptions): SlotlockAdmi
     if (members.length > 0) {
       const sql = options.sql();
       for (const row of await sql<{ staff_ref: string; login: string }[]>`
-        SELECT * FROM slotlock.admin_staff_logins(${session.t}, ${sql.array(members)}::text[])`) {
+        SELECT * FROM slotlock.admin_staff_logins(${session.t}, ${members}::text[])`) {
         logins.set(row.staff_ref, row.login);
       }
     }

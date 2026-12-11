@@ -62,7 +62,7 @@ npm install slotlock postgres
 ```
 
 Node.js 22.12+, PostgreSQL 16 or newer with `btree_gist` (created for you if missing), and
-`postgres` ^3.4.5 as a peer dependency. TypeScript declarations are included. The availability
+Postgres.js `^3.4.5` or `^4.0.0` as a peer dependency. TypeScript declarations are included. The availability
 maths needs no database:
 
 <!-- example: examples/availability.ts#next-slot -->
@@ -143,7 +143,7 @@ output and errors in the [Tools reference](https://slotlock.pylota.io/docs/tools
 | MCP Apps | `io.modelcontextprotocol/ui` 2026-01-26 |
 | Node.js | ≥ 22.12 (CI: 22 and 24; the image runs 24) |
 | PostgreSQL | 16, 17 and 18 (CI runs the database suites on each; Compose ships 18) |
-| postgres (peer) | ^3.4.5 |
+| postgres (peer) | `^3.4.5` or `^4.0.0` |
 
 0.2.0 and older can double-book around daylight-saving changes: [known issues](https://github.com/PILOTAAI/slotlock/blob/main/docs/release/0.2.0-known-issues.md#the-known-issues).
 

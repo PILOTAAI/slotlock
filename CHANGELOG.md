@@ -3,6 +3,13 @@
 All notable changes follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and semantic
 versioning.
 
+## Unreleased
+
+### Changed
+
+- Support Postgres.js v4 alongside v3. The server image uses v4 for its connection-loss fixes.
+  Slotlock uses savepoints when called inside an existing transaction on either version.
+
 ## 0.12.3 - 2026-11-15
 
 ### Added

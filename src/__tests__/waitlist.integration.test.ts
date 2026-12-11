@@ -62,10 +62,10 @@ describe.skipIf(!url)('waitlists and check-in (real Postgres)', () => {
   const backdate = async (resources: string[], bookings: string[]) => {
     await sql`
       UPDATE slotlock.resources SET check_in_since = now() - interval '2 hours'
-       WHERE id = ANY(${sql.array(resources)}::uuid[])`;
+       WHERE id = ANY(${resources}::uuid[])`;
     await sql`
       UPDATE slotlock.reservations SET created_at = now() - interval '1 hour'
-       WHERE tenant_ref = ${tenantRef} AND external_ref = ANY(${sql.array(bookings)}::text[])`;
+       WHERE tenant_ref = ${tenantRef} AND external_ref = ANY(${bookings}::text[])`;
   };
 
   beforeAll(async () => {
@@ -378,7 +378,7 @@ describe.skipIf(!url)('waitlists and check-in (real Postgres)', () => {
       for (let n = 0; n < members; n++) ids.push(await resource(pool));
       await sql`
         INSERT INTO slotlock.reservations (resource_id, tenant_ref, external_ref, starts_at, ends_at)
-        SELECT id, ${tenantRef}, 'full-' || id, ${at(200)}, ${at(400)} FROM unnest(${sql.array(ids)}::uuid[]) AS id`;
+        SELECT id, ${tenantRef}, 'full-' || id, ${at(200)}, ${at(400)} FROM unnest(${ids}::uuid[]) AS id`;
       return ids;
     };
 
