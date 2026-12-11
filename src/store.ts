@@ -452,13 +452,14 @@ async function inTransaction<T>(
   callback: (tx: TransactionSql) => Promise<T>,
   isolation?: 'read committed',
 ): Promise<T> {
-  if ('begin' in executor) {
-    if (isolation === 'read committed') {
-      return (await executor.begin('isolation level read committed', callback)) as T;
-    }
-    return (await executor.begin(callback)) as T;
+  // Postgres.js v4 also exposes begin on transaction handles.
+  if ('savepoint' in executor) {
+    return (await executor.savepoint(callback)) as T;
   }
-  return (await executor.savepoint(callback)) as T;
+  if (isolation === 'read committed') {
+    return (await executor.begin('isolation level read committed', callback)) as T;
+  }
+  return (await executor.begin(callback)) as T;
 }
 
 function invalidIsolationError(): Error & { code: 'invalid_transaction_isolation' } {
@@ -5527,7 +5528,7 @@ function buildSlotlockStore(
     );
   }
   // Only a client opens transactions of its own; inside a caller's, neither applies.
-  const ownTransactions = 'begin' in sql;
+  const ownTransactions = !('savepoint' in sql);
   const tenantSlots =
     ownTransactions && maxTenantTransactions !== undefined
       ? createTenantSlots(maxTenantTransactions)

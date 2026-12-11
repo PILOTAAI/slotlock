@@ -8,7 +8,6 @@
 // cannot reach another tenant's keys, read a digest, or bring back a revoked, rotated-out or erased
 // key.
 import { createHash, randomBytes } from 'node:crypto';
-import type { Sql } from 'postgres';
 import { SlotlockAgentOperationError, type SlotlockAgentPrincipal } from './agent-server.js';
 import { SLOTLOCK_API_KEY_ACTIVE_LIMIT, SLOTLOCK_API_KEY_RETAINED_LIMIT } from './ddl.js';
 import { type SlotlockChangeOrigin, isSlotlockChangeOrigin } from './event-feed.js';
@@ -418,10 +417,8 @@ function apiKeyFrom(row: ApiKeyRow): SlotlockApiKey {
  * COMMITTED.
  */
 async function readCommitted<T>(sql: SlotlockSql, query: (sql: SlotlockSql) => Promise<T>): Promise<T> {
-  if ('begin' in sql) {
-    return (await (sql as Sql).begin('isolation level read committed', (tx) => query(tx))) as T;
-  }
-  return query(sql);
+  if ('savepoint' in sql) return query(sql);
+  return (await sql.begin('isolation level read committed', (tx) => query(tx))) as T;
 }
 
 /**

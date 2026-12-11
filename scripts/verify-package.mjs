@@ -51,7 +51,7 @@ assert.ok(
 );
 // The embedder passes its own postgres client in; a nested copy would give Slotlock a second,
 // incompatible `Sql` type, so postgres is only ever a peer.
-assert.deepEqual(manifest.peerDependencies, { postgres: '^3.4.5' });
+assert.deepEqual(manifest.peerDependencies, { postgres: '^3.4.5 || ^4.0.0' });
 assert.equal(manifest.dependencies?.postgres, undefined, 'postgres must be a peer dependency');
 
 assert.match(

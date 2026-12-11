@@ -82,7 +82,7 @@ describe('NOTICE', () => {
     expect(packed).toContain('zod 4.6.99,');
     expect(packed).not.toContain('zod 4.6.7');
     expect(packed).toMatch(/^Copyright \d{4} TREFT LTD$/m);
-    expect(packed).toContain('postgres ^3.4.5,');
+    expect(packed).toContain('postgres ^3.4.5 || ^4.0.0,');
     // The repository's own NOTICE needed no edit for the bump.
     const check = copy.node('scripts/notice.mjs', '--check');
     expect(check.status, check.stderr).toBe(0);
@@ -95,7 +95,7 @@ describe('NOTICE', () => {
     const path = join(copy.dir, 'package-lock.json');
     const lock = JSON.parse(readFileSync(path, 'utf8')) as Lock;
     const rrule = lock.packages['node_modules/rrule'] as { dependencies?: Record<string, string> };
-    rrule.dependencies = { ...rrule.dependencies, postgres: '^3.4.5' };
+    rrule.dependencies = { ...rrule.dependencies, postgres: '^4.0.0' };
     writeFileSync(path, JSON.stringify(lock));
     const check = copy.node('scripts/notice.mjs', '--check');
     expect(check.status, check.stderr).toBe(0);
@@ -133,7 +133,7 @@ describe('NOTICE', () => {
       '- ical.js, Mozilla Public License 2.0',
       '- rrule, BSD 3-Clause License',
       '- zod, MIT License',
-      '- postgres ^3.4.5, The Unlicense',
+      '- postgres ^3.4.5 || ^4.0.0, The Unlicense',
     ]) {
       expect(notice.split('\n')).toContain(line);
     }
